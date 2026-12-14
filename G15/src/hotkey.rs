@@ -279,6 +279,20 @@ pub fn listen(
         UnregisterClassW(class.lpszClassName, instance);
     }
 }
+fn existing_tray() -> HWND {
+    unsafe { FindWindowW(w!("G15Play.Tray.5520"), w!("G15 Play tray")) }
+}
+pub fn running() -> bool {
+    !existing_tray().is_null()
+}
+pub fn open_existing() {
+    let h = existing_tray();
+    if !h.is_null() {
+        unsafe {
+            PostMessageW(h, ACT, OPEN, 0);
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;

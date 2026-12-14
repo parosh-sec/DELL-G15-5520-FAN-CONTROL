@@ -2,13 +2,13 @@
 
 ## Windows quick start
 
-Run **Start G15 Play.cmd** on Windows and approve the administrator prompt. Quit the old tray controller first. Opening the window reads the current settings. Choose **Run in tray** to hide the window while keeping cooling and the physical G key active. Left-click the G15 tray icon to return. Closing the window exits the app.
+Install the Windows MSI, open **G15 Play** from Start and approve the administrator prompt. Quit the old tray controller first. Opening the window reads the current settings. Choose **Run in tray** to hide the window while keeping cooling and the physical G key active. Left-click the G15 tray icon to return. Closing the window exits the app.
 
 ## Tray and sign-in
 
-Run **Start in tray.cmd** for a single background launch. The app hides once sensor readings, the G key and tray are ready. The lime G icon opens the dashboard with a left click. Right-click for Open, Toggle Game Shift or Exit.
+Select **Run in tray** for a single background session. The app hides once sensor readings, the G key and tray are ready. The lime G icon opens the dashboard with a left click. Right-click for Open, Toggle Game Shift or Exit.
 
-For future sign-ins, go to **Details → Settings** and enable **Start in tray at Windows sign-in**. Windows still asks for administrator permission. Clear the checkbox to remove the shortcut before moving or uninstalling the portable folder. Keep the launcher, both executables and their names together.
+For future sign-ins, go to **Details → Settings** and enable **Start in tray at Windows sign-in**. Windows still asks for administrator permission. Clear the checkbox before uninstalling. If you used portable startup, turn it off there before enabling it in the installed app.
 
 ## Device details
 
@@ -35,10 +35,10 @@ On Windows, select Balanced to leave app-controlled cooling. Exit from the windo
 
 ## Linux quick start (experimental)
 
-Extract the .tar.gz and run ./g15ctl status followed by ./g15-play in a graphical session. Keep both executables together. The supplied x86-64 build targets glibc 2.35 or newer and requires working OpenGL with X11 or Wayland. Use a regular desktop account.
+Install the amd64 Debian package and open **G15 Play** from the applications menu. Use an ordinary desktop session with X11 or Wayland and OpenGL. The dashboard locates its own helper. Run `/usr/lib/g15-play/g15ctl status` for a read-only diagnostic.
 
-Linux uses /proc/stat and available sysfs readings. Missing fan or temperature channels depend on the loaded drivers. Run ./g15ctl profiles to see the choices. On a Dell G15 5520 with write access to /sys/firmware/acpi/platform_profile, use an advertised preset or run ./g15ctl profile balanced if balanced is listed. The helper checks the selected profile after writing. If unavailable, use system power settings. No manual boost, Smart, Game Shift, tray or startup integration on Linux. Treat curve edits as previews. Linux hardware support has not been tested on a physical laptop.
+Linux uses /proc/stat and available sysfs readings. Missing channels depend on loaded drivers. Check `/usr/lib/g15-play/g15ctl profiles` for available settings. On a Dell G15 5520 with write access to /sys/firmware/acpi/platform_profile, choose an advertised preset. The helper verifies the selected profile after writing. If unavailable, use system power settings. Manual boost, Smart, Game Shift, tray and startup integration are unavailable on Linux. Curve edits are previews. Linux hardware support has not been tested on a physical laptop.
 
 ## Diagnostics
 
-Run g15ctl --help for the command list. Use g15ctl status --json for a snapshot. The optional --nvidia flag can wake an idle GPU. Inspect saved reports for identifying information before sharing.
+The helper is installed in `C:\Program Files\G15 Play` on Windows and `/usr/lib/g15-play` on Linux. From that directory, use `.\g15ctl.exe --help` in Windows PowerShell or `./g15ctl --help` in a Linux shell. Use `status --json` for a snapshot. The optional `--nvidia` flag can wake an idle GPU. Inspect saved reports for identifying information before sharing.

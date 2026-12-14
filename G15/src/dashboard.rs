@@ -960,6 +960,10 @@ impl eframe::App for Dashboard {
 }
 mod details;
 fn main() -> eframe::Result {
+    #[cfg(windows)]
+    let Some(_instance) = startup::launch() else {
+        return Ok(());
+    };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(egui::IconData {

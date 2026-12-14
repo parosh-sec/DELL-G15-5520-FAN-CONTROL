@@ -28,7 +28,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0 libx11-dev
+          sudo apt-get install -y desktop-file-utils xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0 libx11-dev
       - run: rustup update stable --no-self-update
       - run: rustup default stable
       - run: rustup component add clippy rustfmt
@@ -37,23 +37,39 @@ jobs:
       - run: cargo clippy --locked --all-targets --features desktop -- -D warnings
       - run: cargo test --locked --features desktop
       - run: cargo build --locked --release --features desktop
-      - name: Smoke test Linux desktop and helper
+      - name: Build and test Debian installer
         if: runner.os == 'Linux'
         run: |
-          target/release/g15ctl --version
-          target/release/g15ctl status --json > /tmp/status.json || test $? -eq 1
+          desktop-file-validate packaging/g15-play.desktop
+          bash packaging/debian.sh
+          sudo apt-get install -y ./target/packages/*.deb
+          /usr/lib/g15-play/g15ctl status --json > /tmp/status.json || test $? -eq 1
           jq -e '.command == "status"' /tmp/status.json
-          xvfb-run -a sh -c 'timeout 8s target/release/g15-play || test $? -eq 124'
-          tar -czf G15-Play-Linux-x64.tar.gz -C target/release g15ctl g15-play -C "$PWD" README.md SWITCH-TEST.md -C .. LICENSE
-      - name: Package Windows
+          xvfb-run -a sh -c 'timeout 8s g15-play || test $? -eq 124'
+          sudo apt-get remove -y g15-play
+          test ! -e /usr/lib/g15-play/g15-play
+          test ! -e /usr/share/applications/g15-play.desktop
+      - name: Build and test Windows installer
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          ./target/release/g15ctl.exe --version
-          Copy-Item launcher.cmd 'Start G15 Play.cmd'
-          Copy-Item tray.cmd 'Start in tray.cmd'
-          Compress-Archive -Path target/release/g15ctl.exe,target/release/g15-play.exe,'Start G15 Play.cmd','Start in tray.cmd',README.md,SWITCH-TEST.md,../LICENSE -DestinationPath G15-Play-Windows-x64.zip
+          ./packaging/windows.ps1
+          $msi = (Get-Item target/packages/*.msi).FullName
+          $dir = "$env:ProgramFiles\G15 Play"
+          $menu = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'G15 Play.lnk'
+          foreach ($mode in '/i','/x') {
+            $p = Start-Process msiexec.exe -ArgumentList "$mode `"$msi`" /qn /norestart" -Wait -PassThru
+            if ($p.ExitCode) { throw "MSI $mode failed with $($p.ExitCode)" }
+            foreach ($path in $menu,"$dir\g15-play.exe","$dir\g15ctl.exe") {
+              if ((Test-Path $path) -ne ($mode -eq '/i')) { throw "Unexpected state after $mode for $path" }
+            }
+            if ($mode -eq '/i') {
+              & "$dir\g15ctl.exe" --version
+              if ($LASTEXITCODE) { throw 'Installed helper failed' }
+            }
+          }
       - uses: actions/upload-artifact@v6
         with:
           name: G15-Play-${{ runner.os }}
-          path: G15/G15-Play-*-x64.*
+          path: G15/target/packages/*
           if-no-files-found: error

@@ -263,7 +263,7 @@ fn worker(
             };
             let warning = v["issues"][0].as_str().unwrap_or("");
             let notice = if warning.contains("0x80041003") {
-                "Access denied. Run g15-play.exe as administrator.".into()
+                "Dell sensor access denied. Check the Dell WMI interface and permissions.".into()
             } else {
                 warning.into()
             };

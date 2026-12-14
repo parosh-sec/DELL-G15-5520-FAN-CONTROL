@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="G15 Play" Manufacturer="G15 Play Project" Language="1033"
+           Version="$(var.Version)" UpgradeCode="23FFB3BA-CC96-47A4-86BA-1358D6061E10">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of G15 Play is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="G15.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="G15.ico" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL" />
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="DisableAutomaticApplicationShutdown" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="G15 Play">
+          <Component Id="Dashboard" Guid="*" Win64="yes">
+            <File Id="Play" Source="$(var.BinDir)\g15-play.exe" KeyPath="yes">
+              <Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="G15 Play" Advertise="yes"
+                        WorkingDirectory="INSTALLDIR" Icon="G15.ico" Description="Monitor and control Dell G15 5520 cooling" />
+            </File>
+          </Component>
+          <Component Id="Helper" Guid="*" Win64="yes">
+            <File Id="HelperFile" Source="$(var.BinDir)\g15ctl.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="License" Guid="*" Win64="yes">
+            <File Id="LicenseFile" Source="..\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Application" Title="G15 Play" Level="1">
+      <ComponentRef Id="Dashboard" />
+      <ComponentRef Id="Helper" />
+      <ComponentRef Id="License" />
+    </Feature>
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicensePath)" />
+  </Product>
+</Wix>

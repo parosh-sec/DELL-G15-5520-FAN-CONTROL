@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=G15 Play
+Comment=Monitor Dell G15 temperatures and cooling profiles
+Exec=g15-play
+Icon=g15-play
+Terminal=false
+Categories=System;Monitor;
+Keywords=Dell;Fans;Cooling;Thermals;
+StartupWMClass=g15-play
