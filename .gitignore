@@ -1,0 +1,19 @@
+/release-backup-*/
+/thermal/
+/releases/
+/dist/
+/build/
+/Start G15 Play.cmd
+/G15/Start*.cmd
+/G15/build-local.ps1
+/G15/dist/
+/G15/linux-x64/
+/G15/baseline/
+/G15/optimized/
+/G15/target/
+/G15/.gitignore
+*.zip
+*.exe
+*.json
+*.log
+*.tar.gz

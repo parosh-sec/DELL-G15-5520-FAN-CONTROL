@@ -1,0 +1,59 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: G15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Locate Windows resource compiler
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $rc = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\rc.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$rc) { throw 'Windows SDK missing' }
+          $rc.DirectoryName | Out-File -Append $env:GITHUB_PATH
+      - name: Install Linux display dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libxkbcommon-x11-0 libx11-dev
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: rustup component add clippy rustfmt
+      - run: cargo fmt --check
+      - run: rustfmt --edition 2021 --check src/session.rs
+      - run: cargo clippy --locked --all-targets --features desktop -- -D warnings
+      - run: cargo test --locked --features desktop
+      - run: cargo build --locked --release --features desktop
+      - name: Smoke test Linux desktop and helper
+        if: runner.os == 'Linux'
+        run: |
+          target/release/g15ctl --version
+          target/release/g15ctl status --json > /tmp/status.json || test $? -eq 1
+          jq -e '.command == "status"' /tmp/status.json
+          xvfb-run -a sh -c 'timeout 8s target/release/g15-play || test $? -eq 124'
+          tar -czf G15-Play-Linux-x64.tar.gz -C target/release g15ctl g15-play -C "$PWD" README.md SWITCH-TEST.md -C .. LICENSE
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: |
+          ./target/release/g15ctl.exe --version
+          Copy-Item launcher.cmd 'Start G15 Play.cmd'
+          Copy-Item tray.cmd 'Start in tray.cmd'
+          Compress-Archive -Path target/release/g15ctl.exe,target/release/g15-play.exe,'Start G15 Play.cmd','Start in tray.cmd',README.md,SWITCH-TEST.md,../LICENSE -DestinationPath G15-Play-Windows-x64.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: G15-Play-${{ runner.os }}
+          path: G15/G15-Play-*-x64.*
+          if-no-files-found: error
