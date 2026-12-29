@@ -11,6 +11,24 @@ struct Frame {
     rows: Vec<Value>,
     ms: Option<u64>,
 }
+fn game_heat_warning(f: &Frame) -> Option<String> {
+    let cpu = f.temp[0].filter(|t| *t >= 97);
+    let gpu = f.visible_temp()[1].filter(|t| *t >= 87);
+    if cpu.is_none() && gpu.is_none() {
+        return None;
+    }
+    let mut sensors = Vec::new();
+    if let Some(t) = cpu {
+        sensors.push(format!("CPU {t} °C"));
+    }
+    if let Some(t) = gpu {
+        sensors.push(format!("GPU {t} °C"));
+    }
+    Some(format!(
+        "High temperature · {} · G Mode stays active",
+        sensors.join(" / ")
+    ))
+}
 impl Frame {
     // On this G15, 30 can be a sleeping-GPU placeholder. Keep the raw sample
     // for diagnostics and the unchanged controller; omit it from temperature plots.
@@ -597,6 +615,19 @@ impl Drop for Dashboard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn game_warning_reports_only_hot_sensors() {
+        let mut frame = Frame {
+            temp: [Some(96), Some(86)],
+            ..Default::default()
+        };
+        assert!(game_heat_warning(&frame).is_none());
+        frame.temp = [Some(98), Some(88)];
+        let warning = game_heat_warning(&frame).unwrap();
+        assert!(warning.contains("CPU 98") && warning.contains("GPU 88"));
+        frame.temp = [None, Some(30)];
+        assert!(game_heat_warning(&frame).is_none());
+    }
     #[test]
     fn key_round_trip_resumes_prior_control() {
         for initial in [

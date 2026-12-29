@@ -138,7 +138,6 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let result = (|| -> Result<(), String> {
         let mut last = Instant::now();
-        let mut hot = 0;
         let mut stopped = [0; 2];
         for n in 0u64.. {
             {
@@ -150,14 +149,8 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             last = Instant::now();
             let s = if n == 0 { g.engage()? } else { g.check()? };
-            hot = if s.temp[0] >= 97 || s.temp[1] >= 87 {
-                hot + 1
-            } else {
-                0
-            };
-            if hot >= 5 {
-                return Err("Sustained high temperature. Ending Game Shift.".into());
-            }
+            // High valid temperatures are handled by firmware. Keep Game Shift
+            // active so its cooling remains available; the dashboard warns.
             for (count, rpm) in stopped.iter_mut().zip(s.rpm) {
                 *count = if rpm == 0 { *count + 1 } else { 0 };
                 if *count >= 10 {
@@ -229,6 +222,17 @@ mod tests {
             ac: true,
             reject: false,
         }
+    }
+    #[test]
+    fn high_valid_temperatures_do_not_cancel_game_shift() {
+        let mut session = Session::prepare(fake()).unwrap();
+        session.engage().unwrap();
+        for _ in 0..20 {
+            let mut sample = session.hw.sample().unwrap();
+            sample.temp = [99, 90];
+            assert!(session.validate(sample).is_ok());
+        }
+        session.restore().unwrap();
     }
     #[test]
     fn restores_observed_5520_residual_state() {

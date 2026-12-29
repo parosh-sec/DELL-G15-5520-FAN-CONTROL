@@ -1,6 +1,6 @@
 [package]
 name = "g15ctl"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2021"
 license = "MIT"
 description = "Dell G15 5520 thermal control for Windows and kernel profiles and monitoring for Linux"

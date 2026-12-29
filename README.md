@@ -2,14 +2,14 @@
 
 **Thermal monitoring and cooling controls for the Dell G15 5520.** See CPU and GPU temperatures, watch both fans, and switch cooling profiles without opening a terminal. The Windows app also handles the physical G key.
 
-[Download v2.1.0](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/tag/v2.1.0) · [Detailed controls](G15/README.md) · [Hardware tests](G15/SWITCH-TEST.md) · [Build checks](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/actions)
+[Download v2.1.1](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/tag/v2.1.1) · [Detailed controls](G15/README.md) · [Hardware tests](G15/SWITCH-TEST.md) · [Build checks](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/actions)
 
 ## Pick your installer
 
 | Platform | Download | Compatibility |
 | --- | --- | --- |
-| Windows x64 | [G15 Play setup (.msi)](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.0/G15-Play-2.1.0-x64.msi) | Dell G15 5520 with BIOS **1.43.0** for hardware control |
-| Ubuntu / Debian amd64 | [G15 Play (.deb)](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.0/g15-play_2.1.0_amd64.deb) | Experimental. Requires glibc 2.35+, OpenGL and X11 or Wayland |
+| Windows x64 | [G15 Play setup (.msi)](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.1/G15-Play-2.1.1-x64.msi) | Dell G15 5520 with BIOS **1.43.0** for hardware control |
+| Ubuntu / Debian amd64 | [G15 Play (.deb)](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.1/g15-play_2.1.1_amd64.deb) | Experimental. Requires glibc 2.35+, OpenGL and X11 or Wayland |
 
 Each installer includes the dashboard, hardware helper and a menu shortcut. You only need the installer for your platform. No separate CLI download, launcher scripts, Rust or Python installation is required.
 
@@ -19,7 +19,7 @@ Each installer includes the dashboard, hardware helper and a menu shortcut. You 
 ## Install on Windows
 
 1. **Upgrading from the portable version?** Turn off **Details → Settings → Start in tray at Windows sign-in** in the old copy. Exit it from the tray. Close other fan controllers too.
-2. Download and double-click **G15-Play-2.1.0-x64.msi**. Follow the setup wizard. Windows installs the app in `C:\Program Files\G15 Play`.
+2. Download and double-click **G15-Play-2.1.1-x64.msi**. Follow the setup wizard. Windows installs the app in `C:\Program Files\G15 Play`.
 3. Search for **G15 Play** in Start and open it. Approve the administrator prompt for access to Dell's WMI interface. The app requests permission automatically at launch. Declining closes the app. The installer and app are unsigned, so Windows may display an unknown publisher warning.
 4. Wait for live readings. Open **Details → Overview** to confirm the model, BIOS and active profile before changing cooling. If you want background operation, select **Run in tray** or enable startup in **Details → Settings**.
 
@@ -30,7 +30,7 @@ Use the Start menu entry from now on. A portable copy can remain on disk. Avoid 
 Open the downloaded Debian package with your software installer. On Ubuntu or Debian you can also run this from the download directory to resolve dependencies automatically.
 
 ```sh
-sudo apt install ./g15-play_2.1.0_amd64.deb
+sudo apt install ./g15-play_2.1.1_amd64.deb
 ```
 
 Open **G15 Play** from the applications menu or run `g15-play` as your normal user. If a preset is read-only, use system power settings. The installer leaves kernel permissions unchanged.
@@ -66,14 +66,14 @@ Exit the running app first. Install a newer MSI or Debian package over the previ
 
 ## Verify the download
 
-Download [SHA256SUMS.txt](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.0/SHA256SUMS.txt) and compare the matching line with the result for your installer.
+Download [SHA256SUMS.txt](https://github.com/parosh-sec/DELL-G15-5520-FAN-CONTROL/releases/download/v2.1.1/SHA256SUMS.txt) and compare the matching line with the result for your installer.
 
 ```powershell
-Get-FileHash .\G15-Play-2.1.0-x64.msi -Algorithm SHA256
+Get-FileHash .\G15-Play-2.1.1-x64.msi -Algorithm SHA256
 ```
 
 ```sh
-sha256sum g15-play_2.1.0_amd64.deb
+sha256sum g15-play_2.1.1_amd64.deb
 ```
 
 ## Build and test

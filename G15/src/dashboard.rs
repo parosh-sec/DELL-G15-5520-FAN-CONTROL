@@ -492,6 +492,8 @@ impl Dashboard {
                 ),
                 DIM,
             )
+        } else if game && game_heat_warning(f).is_some() {
+            (game_heat_warning(f).unwrap(), FIRE)
         } else if game {
             (
                 "G Mode active    /    Press G to restore your previous settings".into(),

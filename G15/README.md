@@ -42,3 +42,7 @@ Linux uses /proc/stat and available sysfs readings. Missing channels depend on l
 ## Diagnostics
 
 The helper is installed in `C:\Program Files\G15 Play` on Windows and `/usr/lib/g15-play` on Linux. From that directory, use `.\g15ctl.exe --help` in Windows PowerShell or `./g15ctl --help` in a Linux shell. Use `status --json` for a snapshot. The optional `--nvidia` flag can wake an idle GPU. Inspect saved reports for identifying information before sharing.
+
+## G Mode temperature warnings
+
+High readings (CPU 97 °C or GPU 87 °C and above) show a warning while G Mode remains active. Dell firmware retains thermal protection. Game Shift still ends when sensor reads fail, AC is disconnected, firmware verification fails, or a fan reports zero RPM for ten consecutive samples. Check cooling and stop demanding workloads if temperatures remain high. These warning thresholds are app choices.
